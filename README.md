@@ -1,299 +1,166 @@
-# AulaCerta — Sprints 01 e 02
+# AulaCerta
 
-Plataforma de gestão para professores particulares. Este código-fonte
-implementa as user stories planejadas para as **Sprints 01 e 02** do projeto
-(ver `Backlog_geral` e `Proposta de Projeto`):
+Sistema web de gestão para professores particulares: alunos, contratos,
+agenda, registro pedagógico das aulas, cobranças e relatórios em um só
+lugar. Projeto da disciplina Desenvolvimento e Execução de Projetos de
+Software (IFPB), desenvolvido em três sprints.
 
-| US (OpenProject) | Funcionalidade                              | Onde está |
-|---|---|---|
-| 30356 | Configurar ambiente inicial do projeto | `Dockerfile`, `docker-compose.yml`, `config/settings.py` |
-| 30357 | Criar estrutura inicial do banco de dados | `*/models.py` + `*/migrations/0001_initial.py` |
-| 30321 | Cadastrar aluno | `alunos/` |
-| 30323 | Consultar alunos cadastrados | `alunos/` |
-| 30332 | Criar agendamento de aula | `agenda/` |
-| 30338 | Registrar aula realizada | `agenda/` |
-| 30344 | Registrar pagamento do aluno | `financeiro/` |
-| 30350 | Identificar alunos inadimplentes | `financeiro/` |
-| 30355 | Visualizar indicadores do sistema | `dashboard/` |
-| 30325 | Alterar dados do aluno *(Sprint 02)* | `alunos/views.py: editar_aluno` |
-| 30322 | Informar dados complementares do aluno *(Sprint 02)* | `alunos/models.py`, ficha do aluno |
-| 30333 | Definir informações da aula agendada *(Sprint 02)* | `agenda/` (edição de aula) |
-| 30337 | Consultar agenda de aulas *(Sprint 02)* | `agenda/visoes.py` |
-| 30339 | Informar detalhes da aula realizada *(Sprint 02)* | `agenda/` (`/agenda/<pk>/detalhes/`) |
-| 30358 | Realizar testes da aplicação *(Sprint 02)* | `docs/testes/`, `tests/`, `.github/workflows/ci.yml` |
+- **Manual do usuário:** [`docs/manual-do-usuario.md`](docs/manual-do-usuario.md)
+- **Documentação técnica** (arquitetura, modelo de dados, regras, decisões):
+  [`docs/documentacao-tecnica.md`](docs/documentacao-tecnica.md)
+- **Testes** (especificações, cobertura, ciclo funcional): [`docs/testes/`](docs/testes/)
+- **Homologação:** https://aulacerta-web.onrender.com
+
+## Funcionalidades por sprint
+
+| Sprint | US (OpenProject) | Funcionalidade | App |
+|---|---|---|---|
+| 01 | 30356 · 30357 | Ambiente inicial e estrutura do banco | `config/`, `*/migrations/` |
+| 01 | 30321 · 30323 | Cadastrar e consultar alunos | `alunos` |
+| 01 | 30332 · 30338 | Agendar aula e registrar aula realizada | `agenda` |
+| 01 | 30344 · 30350 | Registrar pagamento e identificar inadimplentes | `financeiro` |
+| 01 | 30355 | Painel de indicadores | `dashboard` |
+| 02 | 30325 · 30322 | Alterar aluno e dados complementares (acadêmicos, responsável) | `alunos` |
+| 02 | 30333 · 30337 · 30339 | Editar aula, agenda dia/semana/mês, detalhes da aula realizada | `agenda` |
+| 02 | 30358 | Testes da aplicação e CI | `tests/`, `docs/testes/` |
+| 03 | 30313 – 30318 | Criar conta, perfil, login por e-mail, sair, recuperar e alterar senha | `accounts` |
+| 03 | 30319 · 30320 | Ver e configurar preferências (valor-hora, antecedência, vencimento) | `accounts` |
+| 03 | 30327 · 30329 – 30331 | Criar, consultar, renovar e encerrar contrato, com histórico de vigências | `contratos` |
+| 03 | 30334 – 30336 | Agenda recorrente, remarcar e cancelar aula (com cobrança fora do prazo) | `agenda` |
+| 03 | 30340 – 30343 | Registrar e consultar faltas, histórico de aulas do aluno com filtros | `agenda` |
+| 03 | 30345 – 30349 · 30351 | Pagamentos, lançar e editar mensalidade, histórico e situação financeira, pendências | `financeiro` |
+| 03 | 30352 – 30354 | Relatórios de alunos, aulas realizadas e financeiro, com CSV | `relatorios` |
+| 03 | 30359 | Documentação do sistema | `docs/`, este README |
 
 ## Stack
 
-Django 5 + PostgreSQL 16 + Bootstrap 5, conforme a Proposta de Projeto
-(seção 5.7). Autenticação usa o sistema padrão do Django
-(`django.contrib.auth`) como base mínima para o isolamento de dados
-entre professores — o Épico completo "Gestão de Autenticação e Conta"
-(cadastro de professor, recuperação de senha, preferências) está
-planejado para a Sprint 03, conforme o cronograma da proposta.
+Python 3.12 · Django 5.0 · PostgreSQL 16 · Bootstrap 5 · Chart.js 4 ·
+pytest · Jest · GitHub Actions · Render (gunicorn + WhiteNoise).
 
-## Como rodar com Docker (recomendado)
+## Como rodar
+
+### Com Docker (recomendado)
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-A aplicação fica disponível em `http://localhost:8000`. As migrations
-são aplicadas automaticamente pelo comando definido no `docker-compose.yml`.
+A aplicação sobe em `http://localhost:8000` com as migrations aplicadas.
+Abra **Criar conta** na tela de login para começar, ou carregue o
+cenário de demonstração (abaixo).
 
-Crie um professor para testar:
+### Sem Docker
 
-```bash
-docker compose exec web python manage.py createsuperuser
-```
-
-Faça login em `http://localhost:8000/login/` com o usuário criado.
-
-## Como rodar localmente (sem Docker)
-
-Requer Python 3.12 e um PostgreSQL local, ou use SQLite apenas para
-desenvolvimento/teste definindo `USE_SQLITE=True`.
+Requer Python 3.12. Para desenvolvimento, dá para usar SQLite em vez de
+PostgreSQL.
 
 ```bash
 python -m venv venv
-source venv/bin/activate
+source venv/bin/activate           # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
-export USE_SQLITE=True   # ou configure DB_* no .env para usar Postgres
-export SECRET_KEY=dev-key
-export DEBUG=True        # por padrão DEBUG é False (seguro para produção)
-
+export USE_SQLITE=True SECRET_KEY=dev DEBUG=True   # ou DB_* no .env para PostgreSQL
 python manage.py migrate
-python manage.py createsuperuser
 python manage.py runserver
 ```
 
-## Dados de demonstração — Task 31780
-
-Depois de aplicar as migrations, use o comando abaixo para criar um
-conjunto coerente de dados da Sprint 01:
+### Dados de demonstração
 
 ```bash
-export AULACERTA_SEED_PASSWORD="uma-senha-local"
-python manage.py seed_sprint1
+export AULACERTA_SEED_PASSWORD="uma-senha-local"   # PowerShell: $env:AULACERTA_SEED_PASSWORD = "..."
+python manage.py seed_demo
 ```
 
-No PowerShell, defina a senha com:
+Cria a professora `professora.demo@aulacerta.app` (Helena Rocha) com
+quatro alunos, contratos nas três modalidades, aulas realizadas com
+detalhes, falta, cancelamento cobrável, agenda das próximas semanas e
+mensalidades pagas, pendentes e uma inadimplente — tudo relativo à data
+de hoje. Rodar de novo não duplica nada; `--recriar` apaga e refaz o
+cenário. Sem a variável de senha, o usuário é criado sem senha utilizável.
 
-```powershell
-$env:AULACERTA_SEED_PASSWORD = "uma-senha-local"
-python manage.py seed_sprint1
-```
+O comando antigo `seed_sprint1` (usuário `demo_sprint1`) continua
+disponível com os dados mínimos da Sprint 01.
 
-O comando cria ou atualiza o usuário `demo_sprint1`, três alunos, duas
-aulas, três mensalidades e dois pagamentos. Ele é idempotente: pode ser
-executado novamente sem duplicar esses registros. Se a variável de senha
-não for definida na primeira execução, o usuário será criado sem senha
-utilizável, mas os dados continuarão disponíveis para inspeção pelo Admin.
+### E-mail (recuperação de senha)
 
-As constraints da Task 31780 protegem também no banco de dados a duração
-positiva da aula, os valores positivos de mensalidade e pagamento, o saldo
-devedor não negativo e o valor-hora nulo ou positivo. A unicidade do CPF por
-professor já era garantida e também possui cobertura de teste no banco.
+Sem `EMAIL_HOST`, os e-mails são impressos no console do servidor — o
+link de redefinição aparece no terminal. Para enviar de verdade, defina:
 
-## Deploy em produção (Render — gratuito)
+| Variável | Exemplo |
+|---|---|
+| `EMAIL_HOST` | `smtp.gmail.com` |
+| `EMAIL_PORT` | `587` |
+| `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` | conta e senha de app do SMTP |
+| `EMAIL_USE_TLS` | `True` |
+| `DEFAULT_FROM_EMAIL` | `AulaCerta <nao-responda@seu-dominio>` |
 
-O projeto já está preparado para deploy no [Render](https://render.com),
-conforme definido na Proposta de Projeto (item 5.7). Arquivos relevantes:
-
-- `requirements.txt` — inclui `gunicorn` (servidor WSGI de produção),
-  `whitenoise` (serve os arquivos estáticos sem precisar de nginx/CDN)
-  e `dj-database-url` (lê a `DATABASE_URL` fornecida pelo Render).
-- `build.sh` — instala dependências, roda `collectstatic` e `migrate`
-  a cada deploy.
-- `render.yaml` — Blueprint que cria o banco PostgreSQL e o Web Service
-  automaticamente.
-
-### Opção A — Deploy automático via Blueprint (mais rápido)
-
-1. Suba o projeto para um repositório no GitHub.
-2. No painel do Render: **New +** → **Blueprint** → selecione o
-   repositório. O Render lê o `render.yaml`, cria o banco PostgreSQL
-   gratuito e o Web Service já conectados entre si, e gera uma
-   `SECRET_KEY` aleatória automaticamente.
-3. Aguarde o build (instala dependências, roda `collectstatic` e
-   `migrate`). Ao final, acesse a URL `https://aulacerta-web.onrender.com`.
-4. Abra a aba **Shell** do Web Service no painel do Render e rode:
-   ```bash
-   python manage.py createsuperuser
-   ```
-
-### Opção B — Deploy manual (passo a passo)
-
-1. **New +** → **PostgreSQL** → plano *Free*. Copie a **Internal
-   Database URL** gerada.
-2. **New +** → **Web Service** → conecte o repositório.
-   - Build Command: `bash build.sh`
-   - Start Command: `gunicorn config.wsgi:application`
-3. Em **Environment**, adicione:
-   - `SECRET_KEY` — gere uma nova (nunca reaproveite a de desenvolvimento)
-   - `DEBUG` = `False`
-   - `DATABASE_URL` — a Internal Database URL copiada no passo 1
-4. Clique em **Create Web Service** e aguarde o primeiro deploy.
-5. Crie o professor de teste pela aba **Shell**:
-   ```bash
-   python manage.py createsuperuser
-   ```
-
-### Observações importantes sobre o plano gratuito do Render
-
-- O Web Service gratuito "dorme" após 15 minutos sem receber
-  requisições; a primeira requisição seguinte demora ~1 minuto para
-  responder (cold start). Isso é aceitável para o ambiente de
-  homologação do projeto (não é um requisito de produção real).
-- O banco PostgreSQL gratuito expira 30 dias após a criação, com 14
-  dias de carência para você fazer upgrade ou exportar os dados antes
-  da exclusão definitiva. Para uma disciplina de um semestre, pode ser
-  necessário recriar o banco (ou fazer upgrade) perto do fim do prazo.
-- Uploads de arquivo gravados no disco local do Web Service **não são
-  persistidos** entre deploys (sistema de arquivos efêmero). Nenhuma
-  funcionalidade da Sprint 01 depende de upload de arquivos, então
-  isso não afeta o escopo atual.
-
-## Rodando os testes automatizados
+## Testes
 
 ```bash
 export USE_SQLITE=True SECRET_KEY=teste DEBUG=True
-python -m pytest -v
-python -m pytest --cov            # com relatório de cobertura (Task 32586)
+python -m pytest                     # suíte Python
+python -m pytest --cov               # com cobertura
+python -m pytest tests/funcionais    # só os casos funcionais CT01–CT106
+
+cd frontend_tests && npm ci && npx jest --coverage   # front-end
 ```
 
-A cobertura atual e a meta de 60% em Agenda/Financeiro estão em
-`docs/testes/cobertura-sprint02.md`; o roteiro do ciclo funcional ponta
-a ponta (Task 32589) está em `docs/testes/ciclo-funcional-sprint02.md`.
-O CI (`.github/workflows/ci.yml`) roda a suíte contra PostgreSQL 16 a
-cada push e pull request na `main`.
+| Medida (fim da Sprint 03) | Resultado |
+|---|---|
+| Testes Python | 551 aprovados |
+| Casos funcionais automatizados | 106 (CT01–CT106) |
+| Cobertura do back-end | 98,1% (Agenda e Financeiro: 97,8%) |
+| Testes de front-end (Jest) | 34 aprovados, 98,7% de cobertura |
 
-Os testes cobrem os critérios de aceite (CA-*) e os cenários BDD
-descritos no backlog para cada User Story da Sprint 01:
+O CI (`.github/workflows/ci.yml`) roda a suíte contra PostgreSQL 16 e os
+testes Jest a cada push e pull request na `main`. As especificações estão
+em `docs/testes/`: [casos da Sprint 03](docs/testes/casos-sprint03.md),
+[cobertura](docs/testes/cobertura-sprint02.md) e
+[ciclo funcional ponta a ponta](docs/testes/ciclo-funcional-sprint02.md).
 
-- `alunos/tests.py` — CA-CAD-01 (CPF único por professor), CA-CAD-02
-  (campos obrigatórios) e CA-CAD-03 (sanitização de strings), além do
-  isolamento de dados entre professores na listagem.
-- `agenda/tests.py` — CA-AGE-01 (conflito de horário), CA-AGE-02
-  (aluno deve estar ativo), CA-AGE-03 (bloqueio de agendamento
-  retroativo) e CA-REG-01/02 (mínimo de 50 caracteres e timestamp de
-  registro da aula realizada).
-- `financeiro/tests.py` — CA-PAG-01 (valor positivo), CA-PAG-02 (baixa
-  transacional com recálculo de saldo) e CA-INA-01/02 (identificação e
-  agregação de inadimplência).
-- `dashboard/tests.py` — Task 31780 (criação dos dados da Sprint 01 e
-  idempotência do comando `seed_sprint1`) e Task 31772 (existência,
-  agregação e isolamento da View SQL de indicadores financeiros).
+## Deploy (Render)
 
-## View de indicadores financeiros
+`render.yaml` cria o banco PostgreSQL e o Web Service. A cada deploy o
+`build.sh` instala as dependências, roda `collectstatic`, aplica as
+migrations e atualiza mensalidades vencidas
+(`marcar_mensalidades_vencidas`).
 
-A migration `dashboard.0001_indicadores_financeiros_view` cria a View
-somente de leitura `dashboard_indicadores_financeiros`. Ela consolida os
-dados por professor e competência e expõe os seguintes campos:
+**Blueprint:** no Render, **New + → Blueprint** → selecione o repositório.
+O banco, o serviço e a `SECRET_KEY` são criados automaticamente.
 
-- `total_mensalidades`;
-- `faturamento_gerado`;
-- `valor_total_pago`;
-- `valor_pendente`;
-- `total_pendentes`;
-- `total_vencidas`;
-- `indice_inadimplencia`.
+**Manual:** crie um PostgreSQL *Free* e um Web Service com Build Command
+`bash build.sh` e Start Command `gunicorn config.wsgi:application`. Em
+**Environment**, defina `SECRET_KEY` (nova), `DEBUG=False`,
+`DATABASE_URL` (Internal Database URL do banco) e, para a recuperação de
+senha, as variáveis `EMAIL_*` acima.
 
-Os pagamentos são somados por mensalidade antes da agregação principal,
-evitando que pagamentos parciais dupliquem o faturamento. A View funciona
-no PostgreSQL/Neon usado em produção e no SQLite utilizado pelos testes.
-Ela pode ser consultada pelo modelo não gerenciado
-`dashboard.models.IndicadorFinanceiro`; sua integração com o endpoint do
-Dashboard pertence à Task 31773.
+Depois do deploy, crie a conta pela tela **Criar conta**. Variáveis
+opcionais, lidas pelo `build.sh` (o plano gratuito não tem Shell):
 
-## Endpoint de estatísticas do Dashboard
+- `AULACERTA_SEED_PASSWORD` — cria o cenário de demonstração
+  (`seed_demo`) com essa senha, uma vez só;
+- `DJANGO_SUPERUSER_USERNAME` e `DJANGO_SUPERUSER_PASSWORD` — criam o
+  usuário administrador do Django Admin.
 
-A Task 31773 disponibiliza os dados da View pelo endpoint autenticado:
-
-```text
-GET /api/dashboard/estatisticas/?competencia=YYYY-MM
-```
-
-Quando `competencia` não é informada, o endpoint utiliza o mês atual. A
-resposta contém os totais consolidados do professor autenticado; meses sem
-dados retornam a mesma estrutura preenchida com zeros. Valores monetários e
-percentuais são serializados como strings decimais para preservar precisão.
-
-Exemplo de resposta:
-
-```json
-{
-  "competencia": "2026-09",
-  "total_mensalidades": 3,
-  "faturamento_gerado": "450.00",
-  "valor_total_pago": "300.00",
-  "valor_pendente": "150.00",
-  "total_pendentes": 1,
-  "total_vencidas": 0,
-  "indice_inadimplencia": "33.3"
-}
-```
-
-## Componentes gráficos do Dashboard
-
-A Task 31774 adiciona dois gráficos responsivos ao painel:
-
-- barras para faturamento, valor recebido e valor pendente;
-- rosca para mensalidades pagas, pendentes e vencidas.
-
-O seletor de competência consulta o endpoint da Task 31773 sem recarregar a
-página. A interface também oferece estados de carregamento, ausência de
-dados e erro, além de um resumo textual atualizado para tecnologias
-assistivas. Os gráficos usam Chart.js 4.4.7 e a lógica de integração fica em
-`static/js/dashboard-charts.js`.
-
-## Validação de consistência dos indicadores
-
-A Task 31775 acrescenta testes de integração entre as mensalidades e os
-pagamentos de origem, a View financeira, o endpoint e os cards do painel.
-A cobertura verifica isolamento por professor e competência, pagamentos
-parciais, múltiplos pagamentos na mesma mensalidade, atualização imediata
-dos totais e as seguintes invariantes:
-
-- valor pago + valor pendente = faturamento da competência;
-- pagas + pendentes no prazo + vencidas = total de mensalidades;
-- índice de inadimplência permanece entre 0% e 100%.
-
-Os testes também garantem que os cards utilizem somente a competência do
-mês atual, sem incorporar cobranças de meses futuros. A validação específica
-pode ser executada com:
-
-```bash
-pytest dashboard/test_consistencia.py -q
-```
-
-## Observações de escopo (o que fica para as próximas sprints)
-
-Alguns fluxos foram deliberadamente simplificados na Sprint 01 porque
-suas User Stories completas só entram no backlog em Sprint 02/03:
-
-- **Mensalidades** ainda não têm uma tela de cadastro para o professor
-  (US-30346, Sprint 03). Por ora, lance mensalidades pelo Django Admin
-  (`/admin/financeiro/mensalidade/add/`) para poder testar o fluxo de
-  "Registrar pagamento".
-- **Contratos** (Épico "Gestão de Contratos") ainda não existem; o
-  valor-hora do aluno é um campo simples em `Aluno.valor_hora`.
-- **Login/cadastro completo do professor** (recuperação de senha,
-  preferências) está planejado para a Sprint 03; usamos o
-  `django.contrib.auth` padrão como base mínima necessária para
-  isolar os dados entre professores desde já.
-- A **visualização de agenda por dia/semana/mês** (US-30337) está
-  simplificada para uma lista única nesta sprint.
+No plano gratuito, o serviço "dorme" após 15 minutos sem acesso (a
+primeira requisição seguinte leva cerca de 1 minuto) e o banco expira 30
+dias após a criação, com 14 dias de carência para upgrade ou exportação.
 
 ## Estrutura de pastas
 
 ```
-config/         configurações do projeto (settings, urls)
-accounts/       perfil do professor (preferências)
-alunos/         cadastro e consulta de alunos
-agenda/         agendamento e registro de aulas
-financeiro/     mensalidades, pagamentos e inadimplência
-dashboard/      painel de indicadores
-templates/      layout base e tela de login
+config/           settings e URLs do projeto
+accounts/         conta do professor: cadastro, login, senha, perfil, preferências
+alunos/           cadastro, consulta e ficha do aluno
+contratos/        contratos e histórico de vigências
+agenda/           aulas, recorrência, remarcação, cancelamento, faltas, histórico
+financeiro/       mensalidades, pagamentos, pendências, inadimplência
+dashboard/        painel, View SQL de indicadores, endpoint JSON, comandos seed
+relatorios/       relatórios de alunos, aulas e financeiro (CSV)
+templates/        layout base, login e partials
+static/           CSS e JavaScript (gráficos, contador de caracteres)
+tests/            testes funcionais (CT01–CT106) e ciclo ponta a ponta
+frontend_tests/   testes Jest do JavaScript
+docs/             manual, documentação técnica e documentos de teste
 ```

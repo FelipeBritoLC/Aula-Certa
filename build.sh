@@ -18,3 +18,9 @@ python manage.py marcar_mensalidades_vencidas
 # as variáveis DJANGO_SUPERUSER_USERNAME/PASSWORD não estiverem
 # definidas, e não sobrescreve a senha se o usuário já existir.
 python manage.py create_default_superuser
+
+# Cenário de demonstração (opcional): só roda se AULACERTA_SEED_PASSWORD
+# estiver definida no Render. É idempotente — não duplica dados.
+if [ -n "${AULACERTA_SEED_PASSWORD:-}" ]; then
+  python manage.py seed_demo || echo "seed_demo falhou; o deploy continua sem o cenário de demonstração."
+fi

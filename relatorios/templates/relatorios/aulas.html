@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Relatório de aulas realizadas — AulaCerta{% endblock %}
+{% block content %}
+{% include "relatorios/_cabecalho.html" with csv=True %}
+
+<form method="get" class="card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        {% include "partials/_campo.html" with campo=form.inicio col="col-md-4" %}
+        {% include "partials/_campo.html" with campo=form.fim col="col-md-4" %}
+        <div class="col-md-4"><button type="submit" class="btn btn-outline-primary w-100">Gerar</button></div>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Aluno</th><th class="text-end">Aulas realizadas</th><th class="text-end">Horas</th></tr></thead>
+    <tbody>
+    {% for l in linhas %}
+        <tr>
+            <td><a href="{% url 'agenda:historico' l.aluno_id %}?situacao=REALIZADA">{{ l.aluno }}</a></td>
+            <td class="text-end">{{ l.aulas }}</td>
+            <td class="text-end">{{ l.horas|floatformat:"-1" }} h</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="3" class="text-center text-muted">Nenhuma aula realizada no período.</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if linhas %}
+    <tfoot><tr><th>Total</th><th class="text-end">{{ total_aulas }}</th><th class="text-end">{{ total_horas|floatformat:"-1" }} h</th></tr></tfoot>
+    {% endif %}
+</table>
+</div>
+{% endblock %}

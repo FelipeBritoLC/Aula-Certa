@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Relatórios — AulaCerta{% endblock %}
+{% block content %}
+{% include "relatorios/_cabecalho.html" %}
+<div class="row g-3">
+    <div class="col-md-4">
+        <a class="card h-100 text-decoration-none text-reset" href="{% url 'relatorios:alunos' %}">
+            <div class="card-body">
+                <h5 class="card-title">Alunos cadastrados</h5>
+                <p class="card-text text-muted mb-0">Situação, disciplina, série e contrato vigente de cada aluno.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="card h-100 text-decoration-none text-reset" href="{% url 'relatorios:aulas' %}">
+            <div class="card-body">
+                <h5 class="card-title">Aulas realizadas</h5>
+                <p class="card-text text-muted mb-0">Quantidade de aulas e horas trabalhadas por aluno no período.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="card h-100 text-decoration-none text-reset" href="{% url 'relatorios:financeiro' %}">
+            <div class="card-body">
+                <h5 class="card-title">Financeiro</h5>
+                <p class="card-text text-muted mb-0">Faturado, recebido, em aberto e em atraso por mês e por aluno.</p>
+            </div>
+        </a>
+    </div>
+</div>
+<p class="text-muted small mt-3">Todos os relatórios podem ser exportados em CSV, que abre no Excel e no Google Planilhas.</p>
+{% endblock %}

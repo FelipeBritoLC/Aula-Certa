@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Relatório financeiro — AulaCerta{% endblock %}
+{% block content %}
+{% include "relatorios/_cabecalho.html" with csv=True %}
+
+<form method="get" class="card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        {% include "partials/_campo.html" with campo=form.inicio col="col-md-4" %}
+        {% include "partials/_campo.html" with campo=form.fim col="col-md-4" %}
+        <div class="col-md-4"><button type="submit" class="btn btn-outline-primary w-100">Gerar</button></div>
+    </div>
+</form>
+
+{% if meses %}
+<div class="chart-card mb-3">
+    <div class="chart-card__header">
+        <h3 class="chart-card__title">Faturado x recebido por mês</h3>
+    </div>
+    <div class="chart-card__canvas">
+        <canvas id="relatorio-financeiro-grafico" role="img"
+                aria-label="Gráfico de barras com faturado, recebido e em aberto por mês"></canvas>
+    </div>
+</div>
+{{ grafico|json_script:"relatorio-financeiro-dados" }}
+{% endif %}
+
+<div class="table-responsive">
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Mês</th><th class="text-end">Faturado</th><th class="text-end">Recebido</th><th class="text-end">Em aberto</th><th class="text-end">Em atraso</th></tr></thead>
+    <tbody>
+    {% for l in meses %}
+        <tr>
+            <td>{{ l.mes|date:"m/Y" }}</td>
+            <td class="text-end">R$ {{ l.faturado|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.recebido|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.em_aberto|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.em_atraso|floatformat:"2g" }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+    {% if meses %}
+    <tfoot>
+        <tr>
+            <th>Total</th>
+            <th class="text-end">R$ {{ totais.faturado|floatformat:"2g" }}</th>
+            <th class="text-end">R$ {{ totais.recebido|floatformat:"2g" }}</th>
+            <th class="text-end">R$ {{ totais.em_aberto|floatformat:"2g" }}</th>
+            <th class="text-end">R$ {{ totais.em_atraso|floatformat:"2g" }}</th>
+        </tr>
+    </tfoot>
+    {% endif %}
+</table>
+</div>
+
+<h4 class="mt-4 mb-2">Por aluno no período</h4>
+<div class="table-responsive">
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Aluno</th><th class="text-end">Faturado</th><th class="text-end">Recebido</th><th class="text-end">Em aberto</th></tr></thead>
+    <tbody>
+    {% for l in por_aluno %}
+        <tr>
+            <td><a href="{% url 'financeiro:historico' l.aluno.pk %}">{{ l.aluno.nome }}</a></td>
+            <td class="text-end">R$ {{ l.faturado|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.recebido|floatformat:"2g" }}</td>
+            <td class="text-end">R$ {{ l.em_aberto|floatformat:"2g" }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4" class="text-center text-muted">Nenhuma mensalidade no período.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{% static 'js/relatorio-financeiro.js' %}" defer></script>
+{% endblock %}

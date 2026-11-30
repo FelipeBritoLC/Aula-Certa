@@ -19,6 +19,10 @@
         <a class="app-sidebar__link{% if request.resolver_match.app_name == 'financeiro' %} is-active{% endif %}"
            href="{% url 'financeiro:mensalidades' %}">Financeiro</a>
     </li>
+    <li>
+        <a class="app-sidebar__link{% if request.resolver_match.app_name == 'relatorios' %} is-active{% endif %}"
+           href="{% url 'relatorios:indice' %}">Relatórios</a>
+    </li>
 </ul>
 
 <div class="app-sidebar__footer">

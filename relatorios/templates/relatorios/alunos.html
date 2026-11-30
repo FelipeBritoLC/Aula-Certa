@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Relatório de alunos — AulaCerta{% endblock %}
+{% block content %}
+{% include "relatorios/_cabecalho.html" with csv=True %}
+
+<form method="get" class="card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        {% include "partials/_campo.html" with campo=form.situacao col="col-md-4" %}
+        {% include "partials/_campo.html" with campo=form.disciplina col="col-md-5" %}
+        <div class="col-md-3"><button type="submit" class="btn btn-outline-primary w-100">Gerar</button></div>
+    </div>
+</form>
+
+<p class="text-muted small">{{ linhas|length }} aluno{{ linhas|length|pluralize }}.</p>
+<div class="table-responsive">
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Aluno</th><th>Situação</th><th>Disciplina</th><th>Série/nível</th><th>Contrato vigente</th></tr></thead>
+    <tbody>
+    {% for l in linhas %}
+        <tr>
+            <td><a href="{% url 'alunos:detalhe' l.aluno.pk %}">{{ l.aluno.nome }}</a></td>
+            <td>{{ l.aluno.get_situacao_display }}</td>
+            <td>{{ l.aluno.disciplina|default:"—" }}</td>
+            <td>{{ l.aluno.serie_nivel|default:"—" }}</td>
+            <td>{% if l.contrato %}{{ l.contrato }} — R$ {{ l.valor }}{% else %}<span class="text-muted">Sem contrato</span>{% endif %}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5" class="text-center text-muted">Nenhum aluno com esses filtros.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

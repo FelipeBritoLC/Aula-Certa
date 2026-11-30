@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{% if mensalidade %}Editar mensalidade{% else %}Nova mensalidade{% endif %} — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-3">Financeiro</h2>
+{% include "financeiro/_abas.html" %}
+
+<h4 class="mb-1">{% if mensalidade %}Editar mensalidade de {{ mensalidade.aluno.nome }}{% else %}Nova mensalidade{% endif %}</h4>
+{% if mensalidade and mensalidade.valor_pago %}
+    <p class="text-muted">Já foram pagos R$ {{ mensalidade.valor_pago|floatformat:"2g" }}; o valor não pode ficar abaixo disso.</p>
+{% elif explicacao %}
+    <p class="text-muted">Sugestão: {{ explicacao }}</p>
+{% elif not mensalidade %}
+    <p class="text-muted">Dica: lance a partir da ficha do aluno para o valor vir sugerido pelo contrato.</p>
+{% endif %}
+
+<form method="post" novalidate class="card">
+    <div class="card-body">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{% for erro in form.non_field_errors %}{{ erro }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+        {% endif %}
+        <div class="row g-3">
+            {% if form.aluno %}{% include "partials/_campo.html" with campo=form.aluno col="col-md-6" %}{% endif %}
+            {% include "partials/_campo.html" with campo=form.competencia col="col-md-6" %}
+            {% include "partials/_campo.html" with campo=form.valor_total col="col-md-6" %}
+            {% include "partials/_campo.html" with campo=form.data_vencimento col="col-md-6" %}
+            {% include "partials/_campo.html" with campo=form.observacoes %}
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">{% if mensalidade %}Salvar alterações{% else %}Lançar mensalidade{% endif %}</button>
+            <a href="{% url 'financeiro:mensalidades' %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

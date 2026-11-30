@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Pagamentos — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-3">Financeiro</h2>
+{% include "financeiro/_abas.html" %}
+
+<form method="get" class="card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        {% include "partials/_campo.html" with campo=form.aluno rotulo="Aluno" col="col-md-4" %}
+        {% include "partials/_campo.html" with campo=form.inicio col="col-md-3" %}
+        {% include "partials/_campo.html" with campo=form.fim col="col-md-3" %}
+        <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100">Filtrar</button></div>
+    </div>
+</form>
+
+<div class="stat-card stat-card--erva mb-3 d-inline-block">
+    <div class="stat-card__label">Total recebido no período</div>
+    <div class="stat-card__value">R$ {{ total|floatformat:"2g" }}</div>
+</div>
+
+<div class="table-responsive">
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Data</th><th>Aluno</th><th>Mensalidade</th><th>Valor</th><th>Forma</th></tr></thead>
+    <tbody>
+    {% for p in pagamentos %}
+        <tr>
+            <td>{{ p.data_pagamento|date:"d/m/Y" }}</td>
+            <td><a href="{% url 'financeiro:historico' p.mensalidade.aluno.pk %}">{{ p.mensalidade.aluno.nome }}</a></td>
+            <td>{{ p.mensalidade.competencia|date:"m/Y" }}</td>
+            <td>R$ {{ p.valor_pago|floatformat:"2g" }}</td>
+            <td>{{ p.get_forma_pagamento_display }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5" class="text-center text-muted">Nenhum pagamento no período.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

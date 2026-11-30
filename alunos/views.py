@@ -5,6 +5,8 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from financeiro.models import Mensalidade, situacao_financeira
+
 from .forms import AlunoFiltroForm, AlunoForm
 from .models import Aluno
 
@@ -134,6 +136,7 @@ def detalhe_aluno(request, pk):
     realizadas, com conteúdo, avaliação, material e recomendações.
     """
     aluno = get_object_or_404(Aluno, pk=pk, professor=request.user)
+    Mensalidade.marcar_vencidas(aluno.mensalidades.all())
     proximas_aulas = aluno.aulas.filter(status="AGENDADA").order_by("data_hora_inicio")[:5]
     aulas_realizadas = aluno.aulas.filter(status="REALIZADA").order_by("-data_hora_inicio")
     return render(
@@ -147,5 +150,7 @@ def detalhe_aluno(request, pk):
             # US-30327 / CA-CON-03: contrato vigente e encerrados na ficha
             "contrato": aluno.contrato_vigente,
             "contratos_anteriores": aluno.contratos.filter(status="ENCERRADO"),
+            # US-30349 / CA-HFIN-02
+            "situacao": situacao_financeira(aluno),
         },
     )

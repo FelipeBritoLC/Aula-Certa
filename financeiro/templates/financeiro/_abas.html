@@ -1,0 +1,9 @@
+{# Navegação entre as telas do financeiro #}
+<nav class="nav nav-pills abas-secao mb-4" aria-label="Financeiro">
+    {% with nome=request.resolver_match.url_name %}
+    <a class="nav-link{% if nome == 'mensalidades' or nome == 'nova_mensalidade' or nome == 'editar_mensalidade' %} active{% endif %}" href="{% url 'financeiro:mensalidades' %}">Mensalidades</a>
+    <a class="nav-link{% if nome == 'pagamentos' %} active{% endif %}" href="{% url 'financeiro:pagamentos' %}">Pagamentos</a>
+    <a class="nav-link{% if nome == 'pendencias' %} active{% endif %}" href="{% url 'financeiro:pendencias' %}">Pendências</a>
+    <a class="nav-link{% if nome == 'inadimplentes' %} active{% endif %}" href="{% url 'financeiro:inadimplentes' %}">Inadimplentes</a>
+    {% endwith %}
+</nav>

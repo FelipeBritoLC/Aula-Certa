@@ -31,6 +31,9 @@ def index(request):
     hoje = timezone.localdate()
     inicio_mes = hoje.replace(day=1)
 
+    # CA-MEN-04 (Sprint 03): o painel mostra o status atualizado das vencidas.
+    Mensalidade.marcar_vencidas(Mensalidade.objects.filter(aluno__professor=professor))
+
     total_alunos_ativos = Aluno.objects.filter(
         professor=professor, situacao=Aluno.Situacao.ATIVO
     ).count()

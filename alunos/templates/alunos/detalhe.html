@@ -35,8 +35,12 @@
                     {% elif aluno.valor_hora_efetivo %}R$ {{ aluno.valor_hora_efetivo }} <span class="text-muted small">(padrão do professor)</span>
                     {% else %}<span class="text-muted">não definido</span> <a class="small" href="{% url 'conta:preferencias' %}">definir padrão</a>{% endif %}
                 </p>
-                <p class="mb-0"><strong>Saldo devedor:</strong> R$ {{ aluno.saldo_devedor }}</p>
             </div>
+        </div>
+        {% include "financeiro/_situacao.html" with situacao=situacao %}
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a href="{% url 'financeiro:historico' aluno.pk %}" class="btn btn-sm btn-outline-primary">Histórico financeiro</a>
+            <a href="{% url 'financeiro:nova_mensalidade' %}?aluno={{ aluno.pk }}" class="btn btn-sm btn-outline-secondary">+ Nova mensalidade</a>
         </div>
         <div class="card mb-3">
             <div class="card-body">

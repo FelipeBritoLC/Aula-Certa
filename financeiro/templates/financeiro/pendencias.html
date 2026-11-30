@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Pendências — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-3">Financeiro</h2>
+{% include "financeiro/_abas.html" %}
+
+<form method="get" class="card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        {% include "partials/_campo.html" with campo=form.aluno rotulo="Aluno" col="col-md-5" %}
+        {% include "partials/_campo.html" with campo=form.situacao col="col-md-4" %}
+        <div class="col-md-3"><button type="submit" class="btn btn-outline-primary w-100">Filtrar</button></div>
+    </div>
+</form>
+
+<div class="stat-card stat-card--ambar mb-3 d-inline-block">
+    <div class="stat-card__label">Total a receber</div>
+    <div class="stat-card__value">R$ {{ total|floatformat:"2g" }}</div>
+</div>
+
+<div class="table-responsive">
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Aluno</th><th>Competência</th><th>Vencimento</th><th>Em aberto</th><th>Situação</th><th></th></tr></thead>
+    <tbody>
+    {% for m in mensalidades %}
+        <tr>
+            <td><a href="{% url 'financeiro:historico' m.aluno.pk %}">{{ m.aluno.nome }}</a></td>
+            <td>{{ m.competencia|date:"m/Y" }}</td>
+            <td>{{ m.data_vencimento|date:"d/m/Y" }}</td>
+            <td>R$ {{ m.saldo|floatformat:"2g" }}</td>
+            <td>
+                {% if m.status == "VENCIDO" %}<span class="badge bg-danger">Vencida</span>
+                {% else %}<span class="badge bg-warning text-dark">No prazo</span>{% endif %}
+            </td>
+            <td><a href="{% url 'financeiro:pagar' m.pk %}" class="btn btn-sm btn-success">Registrar pagamento</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6" class="text-center text-muted">Nenhuma pendência.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

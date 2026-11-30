@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Inadimplência — AulaCerta{% endblock %}
 {% block content %}
-<h2 class="mb-4">Alunos inadimplentes</h2>
+<h2 class="mb-3">Financeiro</h2>
+{% include "financeiro/_abas.html" %}
+<h4 class="mb-1">Alunos inadimplentes</h4>
 <p class="text-muted">Considera mensalidades vencidas há mais de 5 dias e ainda não pagas.</p>
 
 <form method="get" class="row g-2 mb-4">
@@ -24,7 +26,7 @@
     <tbody>
         {% for item in inadimplentes %}
         <tr>
-            <td>{{ item.aluno.nome }}</td>
+            <td><a href="{% url 'financeiro:historico' item.aluno.pk %}">{{ item.aluno.nome }}</a></td>
             <td>R$ {{ item.total_em_atraso }}</td>
             <td>{{ item.max_dias_atraso }}</td>
         </tr>

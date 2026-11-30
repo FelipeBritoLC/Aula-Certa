@@ -917,3 +917,29 @@ a.app-sidebar__user:hover { color: var(--ac-giz); }
 .badge-status::before {
   content: var(--aula-icone) " ";
 }
+
+/* Situação financeira do aluno (US-30349) */
+.situacao-financeira {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--bs-border-radius);
+  background-color: var(--ac-papel-2);
+  border: 1px solid var(--ac-linha);
+  border-left: 5px solid var(--ac-erva);
+}
+.situacao-financeira--pendente { border-left-color: var(--ac-ambar); }
+.situacao-financeira--inadimplente { border-left-color: var(--ac-terra); }
+.situacao-financeira__rotulo {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ac-tinta-suave);
+}
+.situacao-financeira__valor {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.situacao-financeira--inadimplente .situacao-financeira__valor:first-child { color: var(--ac-terra); }

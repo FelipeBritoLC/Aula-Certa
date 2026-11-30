@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Histórico financeiro — {{ aluno.nome }} — AulaCerta{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">Histórico financeiro — {{ aluno.nome }}</h2>
+    <div class="d-flex gap-2">
+        <a href="{% url 'financeiro:nova_mensalidade' %}?aluno={{ aluno.pk }}" class="btn btn-primary">+ Nova mensalidade</a>
+        <a href="{% url 'alunos:detalhe' aluno.pk %}" class="btn btn-outline-secondary">&larr; Ficha do aluno</a>
+    </div>
+</div>
+
+{% include "financeiro/_situacao.html" with situacao=situacao %}
+
+<div class="table-responsive">
+<table class="table bg-white shadow-sm">
+    <thead><tr><th>Data</th><th>Lançamento</th><th class="text-end">Débito</th><th class="text-end">Pagamento</th><th class="text-end">Saldo</th></tr></thead>
+    <tbody>
+    {% for item in lancamentos %}
+        <tr>
+            <td>{{ item.data|date:"d/m/Y" }}</td>
+            <td><strong>{{ item.tipo }}</strong> — {{ item.descricao }}</td>
+            <td class="text-end">{% if item.debito %}R$ {{ item.debito|floatformat:"2g" }}{% endif %}</td>
+            <td class="text-end">{% if item.credito %}R$ {{ item.credito|floatformat:"2g" }}{% endif %}</td>
+            <td class="text-end">R$ {{ item.saldo|floatformat:"2g" }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5" class="text-center text-muted">Nenhuma mensalidade ou pagamento registrado.</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if lancamentos %}
+    <tfoot>
+        <tr><th colspan="4" class="text-end">Saldo em aberto</th><th class="text-end">R$ {{ situacao.total_em_aberto|floatformat:"2g" }}</th></tr>
+    </tfoot>
+    {% endif %}
+</table>
+</div>
+{% endblock %}

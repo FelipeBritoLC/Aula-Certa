@@ -9,6 +9,9 @@ pip install -r requirements.txt
 python manage.py collectstatic --no-input
 python manage.py migrate
 
+# CA-MEN-04: atualiza o status das mensalidades vencidas a cada deploy.
+python manage.py marcar_mensalidades_vencidas
+
 # Cria o professor/superusuário automaticamente a partir de variáveis
 # de ambiente, já que o plano gratuito do Render não dá acesso a Shell
 # interativo para rodar "createsuperuser" manualmente. Não faz nada se

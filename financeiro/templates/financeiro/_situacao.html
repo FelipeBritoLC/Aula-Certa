@@ -1,0 +1,11 @@
+{# US-30349 / CA-HFIN-02: situação financeira do aluno #}
+<div class="situacao-financeira situacao-financeira--{{ situacao.codigo|lower }} mb-3">
+    <div>
+        <div class="situacao-financeira__rotulo">Situação financeira</div>
+        <div class="situacao-financeira__valor">{{ situacao.rotulo }}</div>
+    </div>
+    <div class="text-end">
+        <div class="situacao-financeira__rotulo">Total em aberto</div>
+        <div class="situacao-financeira__valor">R$ {{ situacao.total_em_aberto|floatformat:"2g" }}</div>
+    </div>
+</div>

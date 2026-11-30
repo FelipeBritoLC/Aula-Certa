@@ -49,3 +49,16 @@ def test_e_idempotente_e_recria(monkeypatch):
     rodar("--recriar")
     assert User.objects.filter(username=EMAIL).count() == 1
     assert Aula.objects.count() == aulas
+
+
+def test_nenhum_pagamento_no_futuro_no_inicio_do_mes(monkeypatch):
+    """Rodado no dia 1º, o cenário não pode registrar pagamento com data futura."""
+    from datetime import date
+    from unittest import mock
+
+    from financeiro.models import Pagamento
+
+    monkeypatch.delenv("AULACERTA_SEED_PASSWORD", raising=False)
+    with mock.patch("django.utils.timezone.localdate", return_value=date(2026, 12, 1)):
+        rodar()
+    assert not Pagamento.objects.filter(data_pagamento__gt=date(2026, 12, 1)).exists()

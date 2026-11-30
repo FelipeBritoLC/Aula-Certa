@@ -149,7 +149,7 @@ class Command(BaseCommand):
         Mensalidade.lancar(maria, _mes(hoje, 0), Decimal("400.00"), hoje + timedelta(days=10))
 
         m = Mensalidade.lancar(pedro, _mes(hoje, 1), Decimal("280.00"), _mes(hoje, 0).replace(day=10))
-        Pagamento.registrar(m, m.valor_total, "DINHEIRO", data_pagamento=_mes(hoje, 0).replace(day=5))
+        Pagamento.registrar(m, m.valor_total, "DINHEIRO", data_pagamento=min(_mes(hoje, 0).replace(day=5), hoje))
 
         m = Mensalidade.lancar(bruno, _mes(hoje, 1), Decimal("600.00"), hoje - timedelta(days=20))
         Pagamento.registrar(m, Decimal("200.00"), "PIX", data_pagamento=hoje - timedelta(days=18))

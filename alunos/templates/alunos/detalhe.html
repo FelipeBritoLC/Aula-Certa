@@ -30,7 +30,11 @@
                 </p>
                 <p class="mb-1"><strong>Endereço:</strong> {{ aluno.endereco|default:"—" }}</p>
                 <p class="mb-1"><strong>Situação:</strong> {{ aluno.get_situacao_display }}</p>
-                <p class="mb-1"><strong>Valor-hora:</strong> {% if aluno.valor_hora %}R$ {{ aluno.valor_hora }}{% else %}padrão do professor{% endif %}</p>
+                <p class="mb-1"><strong>Valor-hora:</strong>
+                    {% if aluno.valor_hora %}R$ {{ aluno.valor_hora }}
+                    {% elif aluno.valor_hora_efetivo %}R$ {{ aluno.valor_hora_efetivo }} <span class="text-muted small">(padrão do professor)</span>
+                    {% else %}<span class="text-muted">não definido</span> <a class="small" href="{% url 'conta:preferencias' %}">definir padrão</a>{% endif %}
+                </p>
                 <p class="mb-0"><strong>Saldo devedor:</strong> R$ {{ aluno.saldo_devedor }}</p>
             </div>
         </div>

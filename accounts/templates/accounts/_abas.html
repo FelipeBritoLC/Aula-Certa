@@ -1,0 +1,6 @@
+{# Navegação entre as páginas da conta do professor #}
+<nav class="nav nav-pills abas-secao mb-4" aria-label="Minha conta">
+    <a class="nav-link{% if ativa == 'perfil' %} active{% endif %}" href="{% url 'conta:perfil' %}"{% if ativa == 'perfil' %} aria-current="page"{% endif %}>Meu perfil</a>
+    <a class="nav-link{% if ativa == 'preferencias' %} active{% endif %}" href="{% url 'conta:preferencias' %}"{% if ativa == 'preferencias' %} aria-current="page"{% endif %}>Preferências</a>
+    <a class="nav-link{% if ativa == 'senha' %} active{% endif %}" href="{% url 'conta:senha_alterar' %}"{% if ativa == 'senha' %} aria-current="page"{% endif %}>Alterar senha</a>
+</nav>

@@ -22,7 +22,12 @@
 </ul>
 
 <div class="app-sidebar__footer">
-    <div class="app-sidebar__user">{{ user.get_username }}</div>
+    <a class="app-sidebar__user" href="{% url 'conta:perfil' %}" title="Minha conta">{{ user.get_full_name|default:user.get_username }}</a>
+    <nav class="app-sidebar__conta" aria-label="Minha conta">
+        <a href="{% url 'conta:perfil' %}">Perfil</a>
+        <a href="{% url 'conta:preferencias' %}">Preferências</a>
+        <a href="{% url 'conta:senha_alterar' %}">Senha</a>
+    </nav>
     <form action="{% url 'logout' %}" method="post">
         {% csrf_token %}
         <button class="btn btn-outline-secondary btn-sm btn-logout" type="submit">Sair</button>

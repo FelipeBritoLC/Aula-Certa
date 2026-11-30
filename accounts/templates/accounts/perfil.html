@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Meu perfil — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-3">Minha conta</h2>
+{% include "accounts/_abas.html" with ativa="perfil" %}
+
+<form method="post" novalidate class="card">
+    <div class="card-body">
+        {% csrf_token %}
+        <div class="row g-3">
+            {% include "partials/_campo.html" with campo=form.nome col="col-md-6" %}
+            {% include "partials/_campo.html" with campo=form.email col="col-md-6" %}
+            {% include "partials/_campo.html" with campo=form.telefone col="col-md-4" %}
+            {% include "partials/_campo.html" with campo=form.cidade col="col-md-4" %}
+            {% include "partials/_campo.html" with campo=form.disciplinas col="col-md-4" %}
+        </div>
+        <button type="submit" class="btn btn-primary mt-4">Salvar perfil</button>
+    </div>
+</form>
+{% endblock %}

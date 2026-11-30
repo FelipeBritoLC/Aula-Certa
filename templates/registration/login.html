@@ -8,17 +8,23 @@
     <form method="post">
         {% csrf_token %}
         {% if form.errors %}
+            {# CA-LOGIN-02: mensagem genérica, sem dizer qual campo está errado #}
             <div class="alert alert-danger py-2">Usuário ou senha inválidos.</div>
         {% endif %}
+        <input type="hidden" name="next" value="{{ next }}">
         <div class="mb-3">
-            <label class="form-label">Usuário</label>
+            <label class="form-label" for="{{ form.username.id_for_label }}">E-mail ou usuário</label>
             {{ form.username }}
         </div>
-        <div class="mb-4">
-            <label class="form-label">Senha</label>
+        <div class="mb-2">
+            <label class="form-label" for="{{ form.password.id_for_label }}">Senha</label>
             {{ form.password }}
+        </div>
+        <div class="mb-4 text-end small">
+            <a href="{% url 'conta:senha_recuperar' %}">Esqueci a senha</a>
         </div>
         <button type="submit" class="btn btn-primary w-100">Entrar</button>
     </form>
+    <p class="auth-card__rodape">Ainda não tem conta? <a href="{% url 'conta:criar' %}">Criar conta</a></p>
 </div>
 {% endblock %}

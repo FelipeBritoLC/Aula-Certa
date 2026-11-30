@@ -169,6 +169,32 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard:index"
 LOGOUT_REDIRECT_URL = "login"
 
+# US-30315: login com e-mail ou usuário (o backend herda do ModelBackend).
+AUTHENTICATION_BACKENDS = ["accounts.backends.EmailOuUsuarioBackend"]
+
+# US-30317 / CA-RSENHA-02: o link de redefinição de senha vale 24 horas.
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
+
+# E-mail (recuperação de senha). Sem EMAIL_HOST, as mensagens são escritas
+# no log do servidor (útil em desenvolvimento). Em produção, defina no
+# painel do Render: EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER,
+# EMAIL_HOST_PASSWORD e DEFAULT_FROM_EMAIL (por exemplo, SMTP do Gmail ou
+# do Brevo).
+EMAIL_HOST = config("EMAIL_HOST", default="")
+EMAIL_BACKEND = config(
+    "EMAIL_BACKEND",
+    default=(
+        "django.core.mail.backends.smtp.EmailBackend"
+        if EMAIL_HOST
+        else "django.core.mail.backends.console.EmailBackend"
+    ),
+)
+EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=True, cast=bool)
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="AulaCerta <nao-responda@aulacerta.app>")
+
 # Segurança para produção. O Render fica atrás de um proxy HTTPS, então
 # confiamos no cabeçalho X-Forwarded-Proto para saber quando a conexão
 # original já era segura (evita loop de redirecionamento).

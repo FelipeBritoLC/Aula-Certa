@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Preferências — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-3">Minha conta</h2>
+{% include "accounts/_abas.html" with ativa="preferencias" %}
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-6">Valor-hora padrão</dt>
+            <dd class="col-sm-6">{% if professor.valor_hora_padrao %}R$ {{ professor.valor_hora_padrao }}{% else %}Não informado{% endif %}</dd>
+
+            <dt class="col-sm-6">Antecedência mínima para cancelar sem cobrança</dt>
+            <dd class="col-sm-6">{{ professor.antecedencia_minima_cancelamento_horas }} hora{{ professor.antecedencia_minima_cancelamento_horas|pluralize }}</dd>
+
+            <dt class="col-sm-6">Dia de vencimento padrão das mensalidades</dt>
+            <dd class="col-sm-6">Dia {{ professor.dia_vencimento_padrao }}</dd>
+        </dl>
+        <hr>
+        <ul class="small text-muted mb-3">
+            <li>O valor-hora padrão vale para alunos sem valor-hora próprio.</li>
+            <li>Cancelar uma aula com menos antecedência que a definida deixa a aula cobrável.</li>
+            <li>Novas mensalidades já vêm com o vencimento no dia padrão.</li>
+        </ul>
+        <a href="{% url 'conta:preferencias_editar' %}" class="btn btn-primary">Editar preferências</a>
+    </div>
+</div>
+{% endblock %}

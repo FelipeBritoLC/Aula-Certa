@@ -839,3 +839,54 @@ textarea:focus-visible,
   padding: 0.2rem 0.35rem 0.2rem 0.4rem;
   font-size: 0.75rem;
 }
+
+/* ---------- Conta do professor (Sprint 03) ---------- */
+
+a.app-sidebar__user {
+  display: block;
+  text-decoration: none;
+}
+a.app-sidebar__user:hover { color: var(--ac-giz); }
+
+.app-sidebar__conta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.app-sidebar__conta a {
+  color: rgba(238, 240, 236, 0.7);
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+.app-sidebar__conta a:hover { color: var(--ac-giz); }
+
+.auth-card input[type="email"] {
+  display: block;
+  width: 100%;
+}
+
+.auth-card__rodape {
+  text-align: center;
+  font-size: 0.88rem;
+  margin: 1.25rem 0 0;
+  color: var(--ac-tinta-suave);
+}
+
+/* Abas de seção (conta, financeiro, relatórios) */
+.abas-secao {
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.abas-secao .nav-link {
+  color: var(--ac-tinta);
+  border: 1px solid var(--ac-linha);
+  background-color: var(--ac-papel-2);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.9rem;
+}
+.abas-secao .nav-link.active {
+  background-color: var(--ac-quadro);
+  border-color: var(--ac-quadro);
+  color: #ffffff;
+}

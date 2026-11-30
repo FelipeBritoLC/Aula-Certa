@@ -1,0 +1,16 @@
+{# Campo de formulário com rótulo, ajuda e erros. Uso: {% include "partials/_campo.html" with campo=form.x col="col-md-6" %} #}
+<div class="{{ col|default:'col-12' }}">
+    {% if campo.field.widget.input_type == "checkbox" %}
+        <div class="form-check">
+            {{ campo }}
+            <label class="form-check-label" for="{{ campo.id_for_label }}">{{ rotulo|default:campo.label }}</label>
+        </div>
+    {% else %}
+        <label class="form-label" for="{{ campo.id_for_label }}">{{ rotulo|default:campo.label }}{% if campo.field.required %} *{% endif %}</label>
+        {{ campo }}
+    {% endif %}
+    {% if campo.help_text %}<div class="form-text">{{ campo.help_text|safe }}</div>{% endif %}
+    {% for erro in campo.errors %}
+        <div class="text-danger small">{{ erro }}</div>
+    {% endfor %}
+</div>

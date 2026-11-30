@@ -152,6 +152,18 @@ class Aluno(models.Model):
         return self.idade is not None and self.idade < IDADE_MAIORIDADE
 
     @property
+    def valor_hora_efetivo(self):
+        """
+        CA-PREF-03: o valor-hora do aluno ou, se vazio, o valor-hora padrão
+        das preferências do professor (None se nenhum dos dois foi definido).
+        """
+        if self.valor_hora:
+            return self.valor_hora
+        from accounts.models import professor_de
+
+        return professor_de(self.professor).valor_hora_padrao
+
+    @property
     def tem_responsavel(self):
         return any(
             [

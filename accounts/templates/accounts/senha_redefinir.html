@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Nova senha — AulaCerta{% endblock %}
+{% block content %}
+<div class="auth-card">
+    <div class="auth-card__brand">AulaCerta</div>
+    {% if validlink %}
+        <p class="auth-card__tagline">Escolha sua nova senha.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+                {% include "partials/_campo.html" with campo=form.new_password1 rotulo="Nova senha" %}
+                {% include "partials/_campo.html" with campo=form.new_password2 rotulo="Confirme a nova senha" %}
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mt-4">Salvar nova senha</button>
+        </form>
+    {% else %}
+        {# CA-RSENHA-02: link expirado ou já usado #}
+        <div class="alert alert-warning">Este link é inválido ou expirou. Peça um novo link de recuperação.</div>
+        <a href="{% url 'conta:senha_recuperar' %}" class="btn btn-primary w-100">Pedir novo link</a>
+    {% endif %}
+</div>
+{% endblock %}

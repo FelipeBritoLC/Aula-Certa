@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}E-mail enviado — AulaCerta{% endblock %}
+{% block content %}
+<div class="auth-card">
+    <div class="auth-card__brand">AulaCerta</div>
+    {# CA-RSENHA-01: a mesma mensagem, exista ou não uma conta com o e-mail #}
+    <p class="mb-3">Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha. Ele vale por 24 horas.</p>
+    <p class="text-muted small mb-0">Não chegou? Confira a caixa de spam ou tente de novo em alguns minutos.</p>
+    <p class="auth-card__rodape"><a href="{% url 'login' %}">Voltar para o login</a></p>
+</div>
+{% endblock %}

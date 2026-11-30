@@ -139,7 +139,8 @@ Depois do deploy, crie a conta pela tela **Criar conta**. Variáveis
 opcionais, lidas pelo `build.sh` (o plano gratuito não tem Shell):
 
 - `AULACERTA_SEED_PASSWORD` — cria o cenário de demonstração
-  (`seed_demo`) com essa senha, uma vez só;
+  (`seed_demo`) com essa senha; a cada deploy a conta de demonstração
+  volta ao estado inicial (as demais contas não são afetadas);
 - `DJANGO_SUPERUSER_USERNAME` e `DJANGO_SUPERUSER_PASSWORD` — criam o
   usuário administrador do Django Admin.
 

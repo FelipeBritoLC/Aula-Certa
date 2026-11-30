@@ -20,7 +20,8 @@ python manage.py marcar_mensalidades_vencidas
 python manage.py create_default_superuser
 
 # Cenário de demonstração (opcional): só roda se AULACERTA_SEED_PASSWORD
-# estiver definida no Render. É idempotente — não duplica dados.
+# estiver definida no Render. A cada deploy a conta de demonstração volta ao
+# estado inicial, com datas relativas ao dia; as outras contas não mudam.
 if [ -n "${AULACERTA_SEED_PASSWORD:-}" ]; then
-  python manage.py seed_demo || echo "seed_demo falhou; o deploy continua sem o cenário de demonstração."
+  python manage.py seed_demo --recriar || echo "seed_demo falhou; o deploy continua sem o cenário de demonstração."
 fi

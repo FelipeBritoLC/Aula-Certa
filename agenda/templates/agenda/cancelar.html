@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Cancelar aula — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-1">Cancelar aula</h2>
+<p class="text-muted">Aluno: {{ aula.aluno.nome }} — {{ aula.data_hora_inicio|date:"d/m/Y H:i" }}</p>
+
+{% if seria_cobravel %}
+    {# CA-CAN-02: aviso antes de confirmar #}
+    <div class="alert alert-warning">
+        <strong>Cancelamento fora do prazo: a aula será cobrada.</strong>
+        Sua antecedência mínima para cancelar sem cobrança é de {{ antecedencia }} hora{{ antecedencia|pluralize }}.
+    </div>
+{% else %}
+    <div class="alert alert-info">Cancelamento dentro do prazo: a aula não será cobrada e o horário fica livre na agenda.</div>
+{% endif %}
+
+<form method="post" novalidate class="card">
+    <div class="card-body">
+        {% csrf_token %}
+        <div class="row g-3">
+            {% include "partials/_campo.html" with campo=form.motivo %}
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-warning">Confirmar cancelamento</button>
+            <a href="{% url 'agenda:detalhe' aula.pk %}" class="btn btn-outline-secondary">Voltar</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

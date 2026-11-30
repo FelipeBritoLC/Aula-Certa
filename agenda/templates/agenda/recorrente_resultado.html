@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Agenda recorrente criada — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-3">Agenda recorrente de {{ aluno.nome }}</h2>
+
+<div class="alert {% if resultado.criadas %}alert-success{% else %}alert-warning{% endif %}">
+    {{ resultado.criadas|length }} aula{{ resultado.criadas|length|pluralize }} criada{{ resultado.criadas|length|pluralize }}.
+    {% if resultado.conflitos %}
+        {{ resultado.conflitos|length }} aula{{ resultado.conflitos|length|pluralize }} não {{ resultado.conflitos|length|pluralize:"foi,foram" }} criada{{ resultado.conflitos|length|pluralize }} por conflito:
+        {% for dt in resultado.conflitos %}{{ dt|date:"d/m" }} às {{ dt|date:"H:i" }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+    {% endif %}
+</div>
+
+{% if resultado.no_passado or resultado.antes_do_contrato %}
+<p class="text-muted small">
+    {% if resultado.no_passado %}{{ resultado.no_passado|length }} data{{ resultado.no_passado|length|pluralize }} já tinha{{ resultado.no_passado|length|pluralize:",m" }} passado e foi ignorada.{% endif %}
+    {% if resultado.antes_do_contrato %}{{ resultado.antes_do_contrato|length }} data{{ resultado.antes_do_contrato|length|pluralize }} ficava{{ resultado.antes_do_contrato|length|pluralize:",m" }} antes do início do contrato e foi ignorada.{% endif %}
+</p>
+{% endif %}
+
+{% if resultado.criadas %}
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">Aulas criadas</h5>
+        <ul class="list-group list-group-flush">
+            {% for aula in resultado.criadas %}
+                <li class="list-group-item"><a href="{% url 'agenda:detalhe' aula.pk %}">{{ aula.data_hora_inicio|date:"D, d/m/Y H:i"|capfirst }}</a> — {{ aula.duracao_minutos }} min, {{ aula.get_modalidade_display|lower }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<a href="{% url 'agenda:listar' %}" class="btn btn-primary">Ver agenda</a>
+<a href="{% url 'agenda:recorrente' %}" class="btn btn-outline-secondary">Gerar outra recorrência</a>
+{% endblock %}

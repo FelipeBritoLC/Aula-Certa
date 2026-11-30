@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Histórico de aulas — {{ aluno.nome }} — AulaCerta{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">Histórico de aulas — {{ aluno.nome }}</h2>
+    <a href="{% url 'alunos:detalhe' aluno.pk %}" class="btn btn-outline-secondary">&larr; Ficha do aluno</a>
+</div>
+
+<form method="get" class="card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        {% include "partials/_campo.html" with campo=form.situacao col="col-md-3" %}
+        {% include "partials/_campo.html" with campo=form.inicio col="col-md-3" %}
+        {% include "partials/_campo.html" with campo=form.fim col="col-md-3" %}
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-fill">Filtrar</button>
+            <a href="{% url 'agenda:historico' aluno.pk %}" class="btn btn-link">Limpar</a>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted small">{{ page_obj.paginator.count }} aula{{ page_obj.paginator.count|pluralize }} encontrada{{ page_obj.paginator.count|pluralize }}.</p>
+
+{% for aula in page_obj %}
+<div class="card mb-2 aula--{{ aula.status|lower }}">
+    <div class="card-body py-2">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <a href="{% url 'agenda:detalhe' aula.pk %}"><strong>{{ aula.data_hora_inicio|date:"d/m/Y H:i" }}</strong></a>
+            <span class="badge-status">{{ aula.get_status_display }}{% if aula.tipo_falta %} ({{ aula.get_tipo_falta_display|lower }}){% endif %}{% if aula.cobravel %} · cobrável{% endif %}</span>
+        </div>
+        {% if aula.conteudo_trabalhado %}<p class="mb-1 mt-1">{{ aula.conteudo_trabalhado }}</p>{% endif %}
+        {% if aula.avaliacao_desempenho %}<p class="mb-1 small"><strong>Desempenho:</strong> {{ aula.get_avaliacao_desempenho_display }}</p>{% endif %}
+        {% if aula.material_utilizado %}<p class="mb-1 small"><strong>Material:</strong> {{ aula.material_utilizado }}</p>{% endif %}
+        {% if aula.recomendacoes %}<p class="mb-1 small"><strong>Recomendações:</strong> {{ aula.recomendacoes }}</p>{% endif %}
+        {% if aula.motivo_cancelamento %}<p class="mb-1 small"><strong>Motivo do cancelamento:</strong> {{ aula.motivo_cancelamento }}</p>{% endif %}
+        {% if aula.status == "FALTA" and aula.observacoes %}<p class="mb-1 small"><strong>Observações:</strong> {{ aula.observacoes }}</p>{% endif %}
+    </div>
+</div>
+{% empty %}
+<p class="text-muted">Nenhuma aula encontrada com esses filtros.</p>
+{% endfor %}
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav aria-label="Páginas do histórico">
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?{% if filtros_qs %}{{ filtros_qs }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?{% if filtros_qs %}{{ filtros_qs }}&{% endif %}page={{ page_obj.next_page_number }}">Próxima</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

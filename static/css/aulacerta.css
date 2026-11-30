@@ -890,3 +890,30 @@ a.app-sidebar__user:hover { color: var(--ac-giz); }
   border-color: var(--ac-quadro);
   color: #ffffff;
 }
+
+/* Agenda recorrente: dias da semana em linha (US-30334) */
+.dias-semana {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+}
+.dias-semana__opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+}
+.dias-semana ul { list-style: none; padding: 0; margin: 0; }
+
+/* Histórico de aulas: borda colorida pelo status (US-30342) */
+.card[class*="aula--"] {
+  border-left: 4px solid var(--aula-cor);
+}
+.badge-status {
+  color: var(--aula-cor);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.badge-status::before {
+  content: var(--aula-icone) " ";
+}

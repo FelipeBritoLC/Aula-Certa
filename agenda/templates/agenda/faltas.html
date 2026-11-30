@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Faltas — AulaCerta{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">Faltas registradas</h2>
+    <a href="{% url 'agenda:listar' %}" class="btn btn-outline-secondary">&larr; Agenda</a>
+</div>
+
+<form method="get" class="card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        {% include "partials/_campo.html" with campo=form.aluno col="col-md-4" %}
+        {% include "partials/_campo.html" with campo=form.inicio col="col-md-3" %}
+        {% include "partials/_campo.html" with campo=form.fim col="col-md-3" %}
+        <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100">Filtrar</button></div>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-card--ambar">
+            <div class="stat-card__label">Justificadas</div>
+            <div class="stat-card__value">{{ totais.justificadas }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-card--terra">
+            <div class="stat-card__label">Não justificadas</div>
+            <div class="stat-card__value">{{ totais.nao_justificadas }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="table-responsive">
+<table class="table table-striped bg-white shadow-sm">
+    <thead><tr><th>Data</th><th>Aluno</th><th>Tipo</th><th>Observações</th></tr></thead>
+    <tbody>
+    {% for aula in faltas %}
+        <tr>
+            <td><a href="{% url 'agenda:detalhe' aula.pk %}">{{ aula.data_hora_inicio|date:"d/m/Y H:i" }}</a></td>
+            <td>{{ aula.aluno.nome }}</td>
+            <td>{{ aula.get_tipo_falta_display }}</td>
+            <td>{{ aula.observacoes|default:"—" }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4" class="text-center text-muted">Nenhuma falta no período.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

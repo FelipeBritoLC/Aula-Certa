@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Remarcar aula — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-1">Remarcar aula</h2>
+<p class="text-muted">Aluno: {{ aula.aluno.nome }} — hoje marcada para {{ aula.data_hora_inicio|date:"d/m/Y H:i" }}. A data original e o motivo ficam registrados na aula.</p>
+
+<form method="post" novalidate class="card">
+    <div class="card-body">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row g-3">
+            {% include "partials/_campo.html" with campo=form.data_hora_inicio col="col-md-5" %}
+            {% include "partials/_campo.html" with campo=form.motivo col="col-md-7" %}
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Remarcar</button>
+            <a href="{% url 'agenda:detalhe' aula.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

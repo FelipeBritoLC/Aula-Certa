@@ -127,6 +127,7 @@
         {% empty %}
             <p class="text-muted mb-0">Nenhuma aula realizada ainda.</p>
         {% endfor %}
+        <a href="{% url 'agenda:historico' aluno.pk %}" class="btn btn-sm btn-outline-primary mt-3">Ver histórico completo</a>
     </div>
 </div>
 

@@ -37,6 +37,11 @@ class Aula(models.Model):
     CA-DET-02: esses detalhes só podem ser informados em aulas REALIZADA.
     CA-DET-03: os detalhes aparecem na página da aula e no histórico da
                ficha do aluno.
+
+    Sprint 03 — remarcação (US-30335, CA-REM-*), cancelamento com cobrança
+    pela antecedência (US-30336, CA-CAN-*) e tipo de falta (US-30340,
+    CA-FAL-01): ver os métodos remarcar, cancelar e registrar_falta. A
+    geração de aulas recorrentes (US-30334) fica em agenda/recorrencia.py.
     """
 
     # Campos que compõem as "informações da aula" (CA-DEF-01/03).
@@ -51,6 +56,10 @@ class Aula(models.Model):
         REALIZADA = "REALIZADA", "Realizada"
         CANCELADA = "CANCELADA", "Cancelada"
         FALTA = "FALTA", "Falta"
+
+    class TipoFalta(models.TextChoices):
+        JUSTIFICADA = "JUSTIFICADA", "Justificada"
+        NAO_JUSTIFICADA = "NAO_JUSTIFICADA", "Não justificada"
 
     class Avaliacao(models.TextChoices):
         INSATISFATORIO = "INSATISFATORIO", "Insatisfatório"
@@ -82,8 +91,8 @@ class Aula(models.Model):
     conteudo_trabalhado = models.TextField(blank=True)
     observacoes = models.TextField(blank=True)
     tipo_falta = models.CharField(
-        max_length=20, blank=True,
-        help_text="JUSTIFICADA ou NAO_JUSTIFICADA, quando status = FALTA.",
+        max_length=20, blank=True, choices=TipoFalta.choices,
+        help_text="Preenchido quando status = FALTA.",
     )
 
     # US-30339 / Task 32581 — detalhes complementares da aula realizada
@@ -99,6 +108,16 @@ class Aula(models.Model):
     )
 
     motivo_cancelamento = models.CharField(max_length=255, blank=True)
+    # US-30336: cancelada com menos antecedência que a das preferências
+    cobravel = models.BooleanField(
+        default=False, help_text="Aula cancelada fora do prazo: entra na cobrança.",
+    )
+    data_cancelamento = models.DateTimeField(null=True, blank=True)
+
+    # US-30335: remarcação guarda a data original e o motivo
+    data_hora_original = models.DateTimeField(null=True, blank=True)
+    motivo_remarcacao = models.CharField(max_length=255, blank=True)
+
     data_registro = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -178,8 +197,14 @@ class Aula(models.Model):
         if self._state.adding and self.aluno_id and not self.aluno.is_ativo():
             erros["aluno"] = "Só é possível agendar aulas para alunos com situação ATIVO."
 
-        # CA-AGE-01 / CA-DEF-02: conflito de horário para o mesmo professor
-        if self.professor_id and self.data_hora_inicio and self.duracao_minutos:
+        # CA-AGE-01 / CA-DEF-02 / CA-REM-03: conflito de horário para o mesmo
+        # professor. Aulas canceladas ou com falta não ocupam horário (CA-CAN-03).
+        if (
+            self.professor_id
+            and self.data_hora_inicio
+            and self.duracao_minutos
+            and self.status in (self.Status.AGENDADA, self.Status.REALIZADA)
+        ):
             conflitantes = Aula.objects.filter(
                 professor_id=self.professor_id,
                 status__in=[self.Status.AGENDADA, self.Status.REALIZADA],
@@ -258,14 +283,73 @@ class Aula(models.Model):
         return self
 
     def registrar_falta(self, justificada, observacoes=""):
-        """US-30340 — Registrar falta do aluno."""
+        """US-30340 — Registrar falta do aluno (CA-FAL-01: só aula agendada)."""
         if self.status != self.Status.AGENDADA:
             raise ValidationError(
                 {"status": "Somente aulas agendadas podem ter falta registrada."}
             )
         self.status = self.Status.FALTA
-        self.tipo_falta = "JUSTIFICADA" if justificada else "NAO_JUSTIFICADA"
-        self.observacoes = observacoes
+        self.tipo_falta = self.TipoFalta.JUSTIFICADA if justificada else self.TipoFalta.NAO_JUSTIFICADA
+        self.observacoes = (observacoes or "").strip()
         self.data_registro = timezone.now()
         self.save()
+        return self
+
+    # ---------------------------------------------------- US-30335 remarcar
+    def remarcar(self, nova_data_hora, motivo):
+        """
+        US-30335 — Alterar data e horário da aula.
+
+        CA-REM-01: só aula agendada, com nova data/hora e motivo.
+        CA-REM-02: guarda a data original (a primeira, se remarcada de novo).
+        CA-REM-03: a nova data passa pelas validações de conflito e retroativa.
+        """
+        motivo = (motivo or "").strip()
+        if self.status != self.Status.AGENDADA:
+            raise ValidationError("Somente aulas agendadas podem ser remarcadas.")
+        if not motivo:
+            raise ValidationError({"motivo": "Informe o motivo da remarcação."})
+        if self._ate_o_minuto(nova_data_hora) == self._ate_o_minuto(self.data_hora_inicio):
+            raise ValidationError({"data_hora_inicio": "Escolha uma data ou horário diferente do atual."})
+
+        anterior = self.data_hora_inicio
+        self.data_hora_inicio = nova_data_hora
+        self.full_clean()
+        if self.data_hora_original is None:
+            self.data_hora_original = anterior
+        self.motivo_remarcacao = motivo
+        self.save(update_fields=["data_hora_inicio", "data_hora_original", "motivo_remarcacao", "updated_at"])
+        return self
+
+    # ---------------------------------------------------- US-30336 cancelar
+    def cancelamento_seria_cobravel(self, agora=None):
+        """
+        CA-CAN-02: cancelar com menos antecedência que a das preferências do
+        professor deixa a aula cobrável.
+        """
+        from accounts.models import professor_de
+
+        agora = agora or timezone.now()
+        horas = professor_de(self.professor).antecedencia_minima_cancelamento_horas
+        return self.data_hora_inicio - agora < timedelta(hours=horas)
+
+    def cancelar(self, motivo, agora=None):
+        """
+        US-30336 — Cancelar aula agendada.
+
+        CA-CAN-01: só aula agendada, com motivo.
+        CA-CAN-02: marca se a aula é cobrável pela antecedência.
+        CA-CAN-03: aula cancelada libera o horário (ver a checagem de conflito).
+        """
+        motivo = (motivo or "").strip()
+        if self.status != self.Status.AGENDADA:
+            raise ValidationError("Somente aulas agendadas podem ser canceladas.")
+        if not motivo:
+            raise ValidationError({"motivo": "Informe o motivo do cancelamento."})
+        agora = agora or timezone.now()
+        self.cobravel = self.cancelamento_seria_cobravel(agora)
+        self.status = self.Status.CANCELADA
+        self.motivo_cancelamento = motivo
+        self.data_cancelamento = agora
+        self.save(update_fields=["status", "cobravel", "motivo_cancelamento", "data_cancelamento", "updated_at"])
         return self

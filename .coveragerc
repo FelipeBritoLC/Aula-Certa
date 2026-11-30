@@ -8,6 +8,8 @@ source =
     alunos
     dashboard
     financeiro
+    contratos
+    relatorios
 omit =
     */migrations/*
     */tests.py

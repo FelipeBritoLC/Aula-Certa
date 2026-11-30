@@ -6,8 +6,7 @@
 <div class="alert {% if resultado.criadas %}alert-success{% else %}alert-warning{% endif %}">
     {{ resultado.criadas|length }} aula{{ resultado.criadas|length|pluralize }} criada{{ resultado.criadas|length|pluralize }}.
     {% if resultado.conflitos %}
-        {{ resultado.conflitos|length }} aula{{ resultado.conflitos|length|pluralize }} não {{ resultado.conflitos|length|pluralize:"foi,foram" }} criada{{ resultado.conflitos|length|pluralize }} por conflito:
-        {% for dt in resultado.conflitos %}{{ dt|date:"d/m" }} às {{ dt|date:"H:i" }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+        {{ resultado.conflitos|length }} aula{{ resultado.conflitos|length|pluralize }} não {{ resultado.conflitos|length|pluralize:"foi,foram" }} criada{{ resultado.conflitos|length|pluralize }} por conflito: {% for dt in resultado.conflitos %}{{ dt|date:"d/m" }} às {{ dt|date:"H:i" }}{% if not forloop.last %}, {% endif %}{% endfor %}.
     {% endif %}
 </div>
 

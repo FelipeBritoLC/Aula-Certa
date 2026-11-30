@@ -164,6 +164,11 @@ class Aluno(models.Model):
         return professor_de(self.professor).valor_hora_padrao
 
     @property
+    def contrato_vigente(self):
+        """CA-CON-03: o contrato vigente do aluno (no máximo um)."""
+        return self.contratos.filter(status="VIGENTE").first()
+
+    @property
     def tem_responsavel(self):
         return any(
             [

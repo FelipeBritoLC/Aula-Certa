@@ -144,5 +144,8 @@ def detalhe_aluno(request, pk):
             "proximas_aulas": proximas_aulas,
             "historico_aulas": aulas_realizadas[:LIMITE_HISTORICO_FICHA],
             "total_aulas_realizadas": aulas_realizadas.count(),
+            # US-30327 / CA-CON-03: contrato vigente e encerrados na ficha
+            "contrato": aluno.contrato_vigente,
+            "contratos_anteriores": aluno.contratos.filter(status="ENCERRADO"),
         },
     )

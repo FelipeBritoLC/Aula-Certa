@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Encerrar contrato — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-1">Encerrar contrato de {{ contrato.aluno.nome }}</h2>
+<p class="text-muted">Depois de encerrado, o contrato não gera aulas recorrentes nem sugere valor de mensalidade. O histórico é mantido.</p>
+
+{% if futuras %}
+<div class="alert alert-warning">
+    <strong>{{ futuras|length }} aula{{ futuras|length|pluralize }} agendada{{ futuras|length|pluralize }}</strong> para este aluno.
+    As que ficarem depois da data de encerramento continuam na agenda e serão listadas para você decidir se cancela.
+</div>
+{% endif %}
+
+<form method="post" novalidate class="card">
+    <div class="card-body">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row g-3">
+            {% include "partials/_campo.html" with campo=form.data_encerramento col="col-md-4" %}
+            {% include "partials/_campo.html" with campo=form.motivo col="col-md-8" %}
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-warning">Encerrar contrato</button>
+            <a href="{% url 'contratos:detalhe' contrato.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

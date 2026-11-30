@@ -38,6 +38,33 @@
                 <p class="mb-0"><strong>Saldo devedor:</strong> R$ {{ aluno.saldo_devedor }}</p>
             </div>
         </div>
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Contrato</h5>
+                {% if contrato %}
+                    {% with v=contrato.vigencia_atual %}
+                    <p class="mb-1"><strong>Modalidade:</strong> {{ v.get_modalidade_display }}</p>
+                    <p class="mb-1"><strong>Valor:</strong> R$ {{ v.valor }}</p>
+                    <p class="mb-1"><strong>Carga semanal:</strong> {{ v.carga_horaria_semanal }} h</p>
+                    <p class="mb-2"><strong>Desde:</strong> {{ contrato.data_inicio|date:"d/m/Y" }}</p>
+                    {% endwith %}
+                    <a href="{% url 'contratos:detalhe' contrato.pk %}" class="btn btn-sm btn-outline-primary">Ver contrato</a>
+                {% else %}
+                    <p class="text-muted mb-2">Nenhum contrato vigente.</p>
+                    {% if aluno.is_ativo %}
+                        <a href="{% url 'contratos:criar' aluno.pk %}" class="btn btn-sm btn-primary">Novo contrato</a>
+                    {% endif %}
+                {% endif %}
+                {% if contratos_anteriores %}
+                    <p class="small text-muted mt-3 mb-1">Contratos encerrados:</p>
+                    <ul class="small mb-0">
+                        {% for c in contratos_anteriores %}
+                            <li><a href="{% url 'contratos:detalhe' c.pk %}">{{ c.data_inicio|date:"d/m/Y" }} a {{ c.data_encerramento|date:"d/m/Y" }}</a></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
     </div>
     <div class="col-md-6">
         <div class="card mb-3">

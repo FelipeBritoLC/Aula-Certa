@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }} — AulaCerta{% endblock %}
+{% block content %}
+<h2 class="mb-1">{{ titulo }}</h2>
+{% if contrato %}
+    {% with ultima=contrato.ultima_vigencia %}
+    <p class="text-muted">Condição atual: {{ ultima.get_modalidade_display }}, R$ {{ ultima.valor }}, {{ ultima.carga_horaria_semanal }} h/semana, desde {{ ultima.data_inicio|date:"d/m/Y" }}. A nova vigência começa na data escolhida; a atual termina na véspera e fica no histórico.</p>
+    {% endwith %}
+{% else %}
+    <p class="text-muted">Aluno: <a href="{% url 'alunos:detalhe' aluno.pk %}">{{ aluno.nome }}</a></p>
+{% endif %}
+
+<form method="post" novalidate class="card">
+    <div class="card-body">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{% for erro in form.non_field_errors %}{{ erro }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+        {% endif %}
+        <div class="row g-3">
+            {% include "partials/_campo.html" with campo=form.modalidade col="col-md-6" %}
+            {% include "partials/_campo.html" with campo=form.valor col="col-md-6" %}
+            {% include "partials/_campo.html" with campo=form.carga_horaria_semanal col="col-md-6" %}
+            {% include "partials/_campo.html" with campo=form.data_inicio col="col-md-6" %}
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">{{ botao }}</button>
+            {% if contrato %}
+                <a href="{% url 'contratos:detalhe' contrato.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+            {% else %}
+                <a href="{% url 'alunos:detalhe' aluno.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+{% endblock %}
